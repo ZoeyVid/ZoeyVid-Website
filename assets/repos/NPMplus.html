@@ -255,84 +255,10 @@
 <li>Do not set HTTPS records for FQDNs which use a CNAME record, but set them for the CNAME target, as only the HTTPS record of the CNAME target will be used by chromium.</li>
 <li>Deleting/clearing the cron.sh will disable ECH, but you still need to remove ECH from the HTTPS records yourself</li>
 </ul>
-<div class="markdown-heading"><h2 class="heading-element">Geoblocking example (mainly community support)</h2><a id="user-content-geoblocking-example-mainly-community-support" class="anchor" aria-label="Permalink: Geoblocking example (mainly community support)" href="#geoblocking-example-mainly-community-support"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<div class="markdown-heading"><h2 class="heading-element">Geoblocking</h2><a id="user-content-geoblocking" class="anchor" aria-label="Permalink: Geoblocking" href="#geoblocking"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
-<li>deploy a geoipupdate container (see the compose.yaml for an example, create credentials <a href="https://www.maxmind.com/en/geolite2/signup" rel="nofollow">here</a>)</li>
-<li>open and edit this file: <code>/opt/npmplus/custom_nginx/http_top.conf</code>, if you changed /opt/npmplus to a different path make sure to change the path to fit, the database is only reread when nginx reloads</li>
-</ol>
-<div class="highlight highlight-source-yaml"><pre><span class="pl-s">geoip_country /data/goaccess/geoip/GeoLite2-Country.mmdb;</span>
-
-<span class="pl-c"><span class="pl-c">#</span> whitelist example, you can add as many country codes as you want, country code list: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2#XY</span>
-<span class="pl-c"><span class="pl-c">#</span>map $geoip_country_code $geoip2_country_rule {</span>
-<span class="pl-c"><span class="pl-c">#</span>  default no;</span>
-<span class="pl-c"><span class="pl-c">#</span>  AA yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  XY yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  '' yes; # if you want to allow IPs with unknown country codes, if you don't do this make sure to allow private IPs</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-
-<span class="pl-c"><span class="pl-c">#</span> blacklist example, you can add as many country codes as you want, country code list: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2#XY</span>
-<span class="pl-c"><span class="pl-c">#</span>map $geoip_country_code $geoip2_country_rule {</span>
-<span class="pl-c"><span class="pl-c">#</span>  default yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  AA no;</span>
-<span class="pl-c"><span class="pl-c">#</span>  XY no;</span>
-<span class="pl-c"><span class="pl-c">#</span>  '' no; # if you want to block IPs with unknown country codes, if you do this make sure to allow private IPs</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-
-<span class="pl-c"><span class="pl-c">#</span> uncomment if you block/don't allow IPs with unknown country codes</span>
-<span class="pl-c"><span class="pl-c">#</span>geo $is_private_ip {</span>
-<span class="pl-c"><span class="pl-c">#</span>  default no;</span>
-<span class="pl-c"><span class="pl-c">#</span>  127.0.0.0/8 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  10.0.0.0/8 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  172.16.0.0/12 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  192.168.0.0/16 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  169.254.0.0/16 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  ::1/128 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  fc00::/7 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>  fec0::/10 yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span></pre></div>
-<p>3a. to set it per location: press the gear button (on the tab itself, not the tab selection) on the details tab (or on the custom location you want to use), set your proxy settings and paste the following in the new text field at the bottom, you may want to adjust the last lines (do not use the advanced tab with this example as it may break cert renewals):</p>
-<div class="highlight highlight-source-yaml"><pre><span class="pl-c"><span class="pl-c">#</span> uncomment if you block/don't allow IPs with unknown country codes</span>
-<span class="pl-c"><span class="pl-c">#</span>if ($is_private_ip = yes) {</span>
-<span class="pl-c"><span class="pl-c">#</span>  set $geoip2_country_rule yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-<span class="pl-s">if ($geoip2_country_rule = no) {</span>
-  <span class="pl-s">return 444; </span><span class="pl-c"><span class="pl-c">#</span> this rejects the connection, but you can also return 403 to tell the client that it was denied</span>
-<span class="pl-s">}</span></pre></div>
-<p>3b. to set it for an entire host: put this in the advanced tab:</p>
-<div class="highlight highlight-source-yaml"><pre><span class="pl-c"><span class="pl-c">#</span> uncomment if you block/don't allow IPs with unknown country codes</span>
-<span class="pl-c"><span class="pl-c">#</span>if ($is_private_ip = yes) {</span>
-<span class="pl-c"><span class="pl-c">#</span>  set $geoip2_country_rule yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-<span class="pl-s">if ($uri ~ "^/\.well-known/acme-challenge/") {</span>
-    <span class="pl-s">set $geoip2_country_rule yes;</span>
-<span class="pl-s">}</span>
-<span class="pl-s">if ($geoip2_country_rule = no) {</span>
-  <span class="pl-s">return 444; </span><span class="pl-c"><span class="pl-c">#</span> this rejects the connection, but you can also return 403 to tell the client that it was denied</span>
-<span class="pl-s">}</span></pre></div>
-<p>3c. to set it for all http hosts of them same type: put this in the <code>custom_nginx/server_proxy.conf</code> / <code>custom_nginx/server_redirect.conf</code> / <code>custom_nginx/server_dead.conf</code> file(s):</p>
-<div class="highlight highlight-source-yaml"><pre><span class="pl-c"><span class="pl-c">#</span> uncomment if you block/don't allow IPs with unknown country codes</span>
-<span class="pl-c"><span class="pl-c">#</span>if ($is_private_ip = yes) {</span>
-<span class="pl-c"><span class="pl-c">#</span>  set $geoip2_country_rule yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-<span class="pl-s">if ($uri ~ "^/\.well-known/acme-challenge/") {</span>
-    <span class="pl-s">set $geoip2_country_rule yes;</span>
-<span class="pl-s">}</span>
-<span class="pl-s">if ($geoip2_country_rule = no) {</span>
-  <span class="pl-s">return 444; </span><span class="pl-c"><span class="pl-c">#</span> this rejects the connection, but you can also return 403 to tell the client that it was denied</span>
-<span class="pl-s">}</span></pre></div>
-<p>3d. to set it for all http hosts: put this in the <code>custom_nginx/server_http.conf</code> file:</p>
-<div class="highlight highlight-source-yaml"><pre><span class="pl-c"><span class="pl-c">#</span> uncomment if you block/don't allow IPs with unknown country codes</span>
-<span class="pl-c"><span class="pl-c">#</span>if ($is_private_ip = yes) {</span>
-<span class="pl-c"><span class="pl-c">#</span>  set $geoip2_country_rule yes;</span>
-<span class="pl-c"><span class="pl-c">#</span>}</span>
-<span class="pl-s">if ($uri ~ "^/\.well-known/acme-challenge/") {</span>
-    <span class="pl-s">set $geoip2_country_rule yes;</span>
-<span class="pl-s">}</span>
-<span class="pl-s">if ($geoip2_country_rule = no) {</span>
-  <span class="pl-s">return 444; </span><span class="pl-c"><span class="pl-c">#</span> this rejects the connection, but you can also return 403 to tell the client that it was denied</span>
-<span class="pl-s">}</span></pre></div>
-<ol start="4">
-<li>you can create multiple rule lists by adding multiple map directive, but you need to use a unique name instead of <code>$geoip2_country_rule</code> for each rule list (you need the unique name also in the custom locations)</li>
+<li>deploy a geoipupdate container (see the compose.yaml for an example, create credentials <a href="https://www.maxmind.com/en/geolite2/signup" rel="nofollow">here</a>) and restart NPMplus</li>
+<li>use the countries tab of the access lists, currently allow rules can't be used to allow IPs of blocked countries</li>
 </ol>
 <div class="markdown-heading"><h2 class="heading-element">Prerun scripts (EXPERT option) - if you don't know what this is, ignore it</h2><a id="user-content-prerun-scripts-expert-option---if-you-dont-know-what-this-is-ignore-it" class="anchor" aria-label="Permalink: Prerun scripts (EXPERT option) - if you don't know what this is, ignore it" href="#prerun-scripts-expert-option---if-you-dont-know-what-this-is-ignore-it"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>If you need to run scripts before NPMplus launches put them under: <code>/opt/npmplus/prerun/*.sh</code> (please add <code>#!/usr/bin/env sh</code> / <code>#!/usr/bin/env bash</code> to the top of the script) you need to create this folder yourself, also set the <code>ENABLE_PRERUN</code> env to <code>true</code></p>
@@ -374,7 +300,7 @@
 <p><strong>Note: This is not legal advice. The following points are intended to give you hints and help you identify areas that may be relevant to your privacy policy. This list may not be complete or correct.</strong></p>
 <ol>
 <li>NPMplus <strong>always</strong> writes the nginx error logs to your Docker logs; it uses the error level “warn” (so every error nginx and the nginx modules mark as error level “warn” or higher will be logged), as it contains user information (like IPs) you should mention it in your privacy policy. With the default installation no user data should leave your system because of NPMplus (except for data sent to your backends, as this is the task of a reverse proxy), this should be the only data created by NPMplus containing user information by default.</li>
-<li>If you enable <code>LOGROTATE</code> the access and error (level “info”) logs will be written to your disk and rotated daily and deleted based on your set number of set rotations. The access logs use these formats: <a href="https://github.com/ZoeyVid/NPMplus/blob/b6a9f29836da3ed84f5876661fdc5a6be5cbb351/rootfs/usr/local/nginx/conf/nginx.conf#L48">http</a> and <a href="https://github.com/ZoeyVid/NPMplus/blob/b6a9f29836da3ed84f5876661fdc5a6be5cbb351/rootfs/usr/local/nginx/conf/nginx.conf#L246">stream</a>. These include user information (like IPs), so make sure to also mention that these exist and what you are doing with them. Failed and rate limited web UI logins are also written to <code>failed-logins.log</code> (time and IP).</li>
+<li>If you enable <code>LOGROTATE</code> the access and error (level “info”) logs will be written to your disk and rotated daily and deleted based on your set number of set rotations. The access logs use these formats: <a href="https://github.com/ZoeyVid/NPMplus/blob/d495da9bd9cf470f4d748386c7d90beaa5833dc6/rootfs/usr/local/nginx/conf/nginx.conf#L48">http</a> and <a href="https://github.com/ZoeyVid/NPMplus/blob/d495da9bd9cf470f4d748386c7d90beaa5833dc6/rootfs/usr/local/nginx/conf/nginx.conf#L268">stream</a>. These include user information (like IPs and ports), so make sure to also mention that these exist and what you are doing with them. Failed and rate limited web UI logins are also written to <code>failed-logins.log</code> (time and IP).</li>
 <li>If you use crowdsec, and you do <strong>not</strong> <a href="https://docs.crowdsec.net/docs/next/configuration/crowdsec_configuration/#sharing" rel="nofollow">disable sharing in crowdsec</a>, you need to mention that <a href="https://docs.crowdsec.net/docs/central_api/intro/#signal-meta-data" rel="nofollow">this</a> is sent to crowdsec in your privacy policy.</li>
 <li>If you're blocking IPs — for example, using access lists, GeoIP filtering, or CrowdSec block lists — make sure to mention this as well.</li>
 <li>If GoAccess is enabled, it processes access logs to generate statistics, which are saved on disk for a time you can configure. These statistics include user information (like IPs), so make sure to also mention this.</li>
