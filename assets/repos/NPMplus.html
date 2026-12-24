@@ -115,7 +115,6 @@
 <span class="pl-ent">appsec_configs</span>:
   - <span class="pl-s">crowdsecurity/appsec-default</span>
 <span class="pl-c"><span class="pl-c">#</span>  - crowdsecurity/crs # only if you installed crowdsecurity/appsec-crs</span>
-<span class="pl-c"><span class="pl-c">#</span>  - crowdsecurity/appsec-bot-* # only if you set up bot detection, see below</span>
 <span class="pl-ent">name</span>: <span class="pl-s">appsec</span>
 <span class="pl-ent">source</span>: <span class="pl-s">appsec</span>
 <span class="pl-ent">labels</span>:
@@ -137,13 +136,6 @@
 <li>Note that when crowdsec appsec is enabled for a host/location, request bodies will always be buffered, so setting <code>proxy_request_buffering</code> to off will not work there, response buffering is not affected</li>
 <li>Note that appsec blocks requests with a body bigger than 10 MiB by default, so you may want to enable "Disable CrowdSec AppSec" for hosts/locations which receive bigger uploads (like Nextcloud)</li>
 <li>Note that rate limiting (<code>limit_req_zone</code>/<code>limit_req</code>) is not detected</li>
-</ol>
-<div class="markdown-heading"><h2 class="heading-element">Bot detection (optional)</h2><a id="user-content-bot-detection-optional" class="anchor" aria-label="Permalink: Bot detection (optional)" href="#bot-detection-optional"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
-<p>Bot detection challenges every request without a valid cookie, so clients which can not solve it, like apps, get blocked. Full documentation: <a href="https://doc.crowdsec.net/docs/next/appsec/bot_detection/enable" rel="nofollow">https://doc.crowdsec.net/docs/next/appsec/bot_detection/enable</a>, the short version:</p>
-<ol>
-<li>Add <code>crowdsecurity/appsec-bot-challenge</code>, <code>crowdsecurity/appsec-bot-challenge-strict</code> or <code>crowdsecurity/appsec-bot-challenge-permissive</code> to the <code>COLLECTIONS</code> env, depending on your wanted threshold</li>
-<li>Uncomment <code>crowdsecurity/appsec-bot-*</code> in the acquisition file from step 3, the wildcard only matches appsec-configs you actually installed</li>
-<li>Restart crowdsec</li>
 </ol>
 <div class="markdown-heading"><h2 class="heading-element">Use of php-fpm</h2><a id="user-content-use-of-php-fpm" class="anchor" aria-label="Permalink: Use of php-fpm" href="#use-of-php-fpm"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <p>To set it per location: press the gear button, set the scheme to <code>path</code>, put in the path and paste the following in the new text field at the bottom, you need to adjust the last line:</p>
