@@ -204,6 +204,7 @@
 <div class="markdown-heading"><h3 class="heading-element">VoidAuth</h3><a id="user-content-voidauth" class="anchor" aria-label="Permalink: VoidAuth" href="#voidauth"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
 <li>Set the AUTH_REQUEST_VOIDAUTH_UPSTREAM env in the NPMplus compose.yaml and select voidauth in the Auth Request selection, no custom/advanced config/locations needed</li>
+<li>Only <code>http://</code> upstreams are supported and the upstream needs to point directly to VoidAuth and not to another reverse proxy, since the Host header is always set to the requested host, which VoidAuth requires since v1.19.6</li>
 </ol>
 <div class="markdown-heading"><h3 class="heading-element">Authelia (modern)</h3><a id="user-content-authelia-modern" class="anchor" aria-label="Permalink: Authelia (modern)" href="#authelia-modern"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
