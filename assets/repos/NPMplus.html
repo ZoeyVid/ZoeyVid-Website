@@ -194,7 +194,7 @@
 </ol>
 <div class="markdown-heading"><h3 class="heading-element">Tinyauth</h3><a id="user-content-tinyauth" class="anchor" aria-label="Permalink: Tinyauth" href="#tinyauth"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
-<li>Set the AUTH_REQUEST_TINYAUTH_UPSTREAM env in the NPMplus compose.yaml and select tinyauth in the Auth Request selection, no custom/advanced config/locations needed</li>
+<li>Set the AUTH_REQUEST_TINYAUTH_UPSTREAM env in the NPMplus compose.yaml and select tinyauth/tinyauth-send-basic-auth in the Auth Request selection, no custom/advanced config/locations needed</li>
 </ol>
 <div class="markdown-heading"><h3 class="heading-element">OAuth2Proxy</h3><a id="user-content-oauth2proxy" class="anchor" aria-label="Permalink: OAuth2Proxy" href="#oauth2proxy"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
@@ -209,7 +209,15 @@
 <div class="markdown-heading"><h3 class="heading-element">Authelia (modern)</h3><a id="user-content-authelia-modern" class="anchor" aria-label="Permalink: Authelia (modern)" href="#authelia-modern"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
 <li>Set the AUTH_REQUEST_AUTHELIA_UPSTREAM env in the NPMplus compose.yaml and select authelia (modern) in the Auth Request selection, no custom/advanced config/locations needed</li>
+<li>If you combine it with an access list which contains users and does not use Satisfy Any, you need to limit Authelia to the <code>CookieSession</code> strategy, since Authelia otherwise rejects the credentials of the access list before checking the session, this also disables basic auth directly against Authelia for all hosts using this endpoint:</li>
 </ol>
+<div class="highlight highlight-source-yaml"><pre><span class="pl-ent">server</span>:
+  <span class="pl-ent">endpoints</span>:
+    <span class="pl-ent">authz</span>:
+      <span class="pl-ent">auth-request</span>:
+        <span class="pl-ent">implementation</span>: <span class="pl-s">AuthRequest</span>
+        <span class="pl-ent">authn_strategies</span>:
+          - <span class="pl-ent">name</span>: <span class="pl-s">CookieSession</span></pre></div>
 <div class="markdown-heading"><h3 class="heading-element">Authentik (single application)</h3><a id="user-content-authentik-single-application" class="anchor" aria-label="Permalink: Authentik (single application)" href="#authentik-single-application"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
 <li>Set the AUTH_REQUEST_AUTHENTIK_UPSTREAM env in the NPMplus compose.yaml and select authentik/authentik-send-basic-auth in the Auth Request selection, no custom/advanced config/locations needed</li>
