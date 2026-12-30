@@ -53,6 +53,12 @@
 <li>Many forms have changed behavior, see <a href="#comments-on-some-buttons">Comments on some buttons</a>
 </li>
 </ul>
+<div class="markdown-heading"><h2 class="heading-element">Versioning</h2><a id="user-content-versioning" class="anchor" aria-label="Permalink: Versioning" href="#versioning"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>NPMplus uses date-based tags and intentionally no semver</li>
+<li>Every release can contain breaking changes, so always read the changelog before updating and don't update automatically</li>
+<li>The API, prerun scripts and custom nginx configs can be used, but there is no stability guarantee, so check after each update if everything still works</li>
+</ul>
 <div class="markdown-heading"><h2 class="heading-element">Quick Setup</h2><a id="user-content-quick-setup" class="anchor" aria-label="Permalink: Quick Setup" href="#quick-setup"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
 <ol>
 <li>Install Docker and Docker Compose (podman or docker rootless may also work)</li>
