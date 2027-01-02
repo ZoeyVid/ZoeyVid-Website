@@ -47,8 +47,8 @@
 <li>MariaDB(/MySQL)/PostgreSQL may work as Databases for NPMplus (configuration like in upstream), but are unsupported, have no advantage over SQLite (at least with NPMplus) and are not recommended. Please note that you can't migrate from any of these to SQLite without making a fresh install and/or copying everything yourself.</li>
 <li>NPMplus uses https instead of http for the admin interface</li>
 <li>NPMplus won't trust cloudflare until you set the env TRUST_CLOUDFLARE to true, but please read <a href="#notes-on-cloudflare">this</a> first before setting the env to true.</li>
-<li>route53 is not supported as dns-challenge provider and Amazon CloudFront IPs can't be automatically trusted in NPMplus, even if you set TRUST_CLOUDFLARE env to true.</li>
-<li>The following certbot dns plugins have been replaced, which means that certs using one of these proivder will not renew and need to be recreated (not renewed): <code>certbot-dns-he</code>, <code>certbot-dns-dnspod</code>, <code>certbot-dns-online</code>, <code>certbot-dns-powerdns</code>, <code>certbot-dns-do</code> (<code>certbot-dns-do</code> was replaced in upstream with v2.12.4 and then merged into NPMplus) and <code>certbot-beget-plugin</code> (replaced in upstream with v2.17.0 and then merged into NPMplus)</li>
+<li>Amazon CloudFront IPs can't be automatically trusted in NPMplus, even if you set TRUST_CLOUDFLARE env to true.</li>
+<li>NPMplus uses <a href="https://go-acme.github.io/lego/dns" rel="nofollow">lego</a> instead of certbot, the credentials of most dns providers are migrated automatically. Certs using one of these providers can not be renewed and need to be recreated, since lego does not support them, needs other credentials or only reads them from files: ACME-DNS, cdmon, CloudXNS, DNSPod, First Domains, FreeDNS, GoogleDomainsDNS, hoster.by, Hover, Hurricane Electric, ip-projects.de, Isset, LWS, MC-HOST24, Neostrada, Oracle Cloud Infrastructure DNS, rockenstein AG, Selectel api v2, Strato and TransIP</li>
 <li>There are many changed and improvements to the nginx config, so please don't follow guides in the internet about custom/advanced config, they are either redundant or should not be used at all with NPMplus</li>
 <li>Many forms have changed behavior, see <a href="#comments-on-some-buttons">Comments on some buttons</a>
 </li>
@@ -69,7 +69,7 @@
 </ul>
 <ol start="2">
 <li>Download this <a href="https://raw.githubusercontent.com/ZoeyVid/NPMplus/refs/heads/develop/compose.yaml" rel="nofollow">compose.yaml</a> (or use its content as a portainer stack)</li>
-<li>Adjust TZ to match your Timezone and maybe adjust other env options to your needs</li>
+<li>Adjust TZ to match your Timezone, set ACME_ACCEPT_TOS to true to accept the terms of service of your ACME server and maybe adjust other env options to your needs</li>
 <li>Start NPMplus by running (or deploy your portainer stack)</li>
 </ol>
 <div class="highlight highlight-source-shell"><pre>docker compose up -d</pre></div>
@@ -86,7 +86,7 @@
 <li>make a backup of your data and letsencrypt folders (creating a copy using <code>cp -a</code> should be enough)</li>
 <li>download the latest compose.yaml of NPMplus</li>
 <li>adjust your paths (of /etc/letsencrypt and /data) to the ones you used with nginx-proxy-manager</li>
-<li>adjust TZ to match your Timezone and maybe adjust other env options to your needs</li>
+<li>adjust TZ to match your Timezone, set ACME_ACCEPT_TOS to true to accept the terms of service of your ACME server and maybe adjust other env options to your needs</li>
 <li>stop nginx-proxy-manager</li>
 <li>deploy the NPMplus compose.yaml</li>
 <li>You should now remove the <code>/etc/letsencrypt</code> mount, since it was moved to <code>/data</code> while migration, then redeploy the compose file</li>
@@ -331,7 +331,6 @@
 <li>to github for an hourly update check</li>
 <li>if not disabled gravatar for profile pictures</li>
 <li>if used to your OIDC</li>
-<li>if used to pypi to download certbot plugins</li>
 <li>if used to your dns provider for acme dns challenges</li>
 <li>if used to <a href="http://www.site24x7.com" rel="nofollow">www.site24x7.com</a> for the reachability check</li>
 <li>if enabled to cloudflare to download their IPs</li>
